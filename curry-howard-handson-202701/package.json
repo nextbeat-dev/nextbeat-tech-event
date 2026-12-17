@@ -1,0 +1,22 @@
+{
+  "name": "curry-howard-handson",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "TypeScriptでカリー＝ハワード同型対応を学ぶハンズオン教材（命題＝型、証明＝プログラム）",
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=9"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:solutions": "PROOFS=solutions vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

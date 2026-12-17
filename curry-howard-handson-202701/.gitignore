@@ -1,0 +1,6 @@
+node_modules/
+*.log
+.DS_Store
+.scala-build/
+.bsp/
+demo/lean4/.lake/
