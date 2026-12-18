@@ -5,8 +5,8 @@
 
 TypeScript の機能を「論理として安全な部分」に絞って使い、型を命題、関数を証明として書く。書いた証明は、型検査と証明チェッカー（`pnpm test`）で確かめる。終盤では、同じ定理を Lean 4 で証明するデモを見る。
 
-- 講義資料: [`docs/lecture.md`](./docs/lecture.md)（事前に読んでおくと当日の演習に時間を使える）
-- 当日のスライド: [`slide.md`](./slide.md)（PDF は `./build-slide.sh` で作る）
+- [講義資料（PDF）](./slide.pdf)：当日はこの資料で進める
+- [補足資料](./docs/supplement.md)：講義資料の説明を詳しく書いたもの。事前に読んでおくと、当日の演習に時間を使える
 
 ## セットアップ（前日までに必須）
 
@@ -36,7 +36,7 @@ pnpm test
 | `src/04-negation.ts` | 矛盾（⊥）と否定（¬） | 8 / 2 |
 | `src/05-classical.ts` | 排中律を仮定すると（古典論理） | 1 / 2 |
 
-`any`・`as`・`throw`・再帰などは使わない。使うと型検査は通っても、証明チェッカーが赤にする（理由は講義資料の 3 節）。
+`any`・`as`・`throw`・再帰などは使わない。使うと型検査は通っても、証明チェッカーが赤にする（理由は補足資料の 3 節）。
 
 ## コマンド
 
@@ -90,8 +90,9 @@ pnpm typecheck         # 型検査だけを行う（tsc）
 | `tests/statements.ts` | 定理の一覧（命題の正本） |
 | `tests/checker.ts` | 証明チェッカー（TypeScript Compiler API で型検査と反則の検出を行う） |
 | `tests/proofs.test.ts` | 定理ごとのテスト |
-| `docs/lecture.md` | 講義資料 |
-| `slide.md` | 当日のスライド（Marp） |
+| `slide.pdf` | 講義資料（当日のスライド） |
+| `slide.md` | 講義資料の元の Markdown（Marp）。`./build-slide.sh` で `slide.pdf` を作る |
+| `docs/supplement.md` | 補足資料 |
 | `intro/scala3/CurryHoward.scala` | イントロのデモ（`scala-cli run intro/scala3/CurryHoward.scala`） |
 | `demo/lean4/CurryHoward.lean` | 終盤のデモ（`cd demo/lean4 && lean CurryHoward.lean`） |
 | `TEACHING.md` | 講師用の進行台本 |

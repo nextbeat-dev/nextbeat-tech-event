@@ -16,5 +16,5 @@
   - ReDoSしない実用正規表現エンジンをBrzozowski微分でTypeScript実装するハンズオン教材（2026-07-23開催）
 - [TypeScriptでカリー＝ハワード同型対応を学ぼう](curry-howard-handson-202701/README.md)
   - 命題論理の定理をTypeScriptの関数として「証明」するハンズオン教材（2027-01-21開催）
-  - [講義資料](curry-howard-handson-202701/docs/lecture.md)
-  - [イベント資料（ビルド後）](curry-howard-handson-202701/slide.pdf)
+  - [講義資料（PDF）](curry-howard-handson-202701/slide.pdf)
+  - [補足資料](curry-howard-handson-202701/docs/supplement.md)

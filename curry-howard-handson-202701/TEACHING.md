@@ -1,6 +1,6 @@
 # TEACHING.md — 当日進行台本（講師専用）
 
-> この文書は講師専用。参加者向けの情報は `README.md` と `docs/lecture.md` にある。
+> この文書は講師専用。参加者向けの情報は `README.md`、講義資料 `slide.pdf`、補足資料 `docs/supplement.md` にある。
 > 詰まりやすい箇所と、その場で出すヒントを含む。
 
 ## 0. 開催前チェック
