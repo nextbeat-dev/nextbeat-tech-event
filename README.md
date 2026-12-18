@@ -14,3 +14,7 @@
   - [配布プロンプト：バックエンド戦略](cc-native-compiler-osaka-202605/prompts/backend-strategy.md)
 - [Nextbeat Osaka Lab #1 — Claude Codeで作る、正規表現エンジン](regex-engine-handson-202607/README.md)
   - ReDoSしない実用正規表現エンジンをBrzozowski微分でTypeScript実装するハンズオン教材（2026-07-23開催）
+- [TypeScriptでカリー＝ハワード同型対応を学ぼう](curry-howard-handson-202701/README.md)
+  - 命題論理の定理をTypeScriptの関数として「証明」するハンズオン教材（2027-01-21開催）
+  - [講義資料](curry-howard-handson-202701/docs/lecture.md)
+  - [イベント資料（ビルド後）](curry-howard-handson-202701/slide.pdf)
