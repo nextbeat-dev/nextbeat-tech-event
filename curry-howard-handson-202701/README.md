@@ -6,7 +6,7 @@
 TypeScript の機能を「論理として安全な部分」に絞って使い、型を命題、関数を証明として書く。書いた証明は、型検査と証明チェッカー（`pnpm test`）で確かめる。終盤では、同じ定理を Lean 4 で証明するデモを見る。
 
 - 講義資料: [`docs/lecture.md`](./docs/lecture.md)（事前に読んでおくと当日の演習に時間を使える）
-- 当日のスライド: [`slide.md`](./slide.md)（PDF は `./build-slide.sh` で作る）
+- 当日のスライド: [`slide.pdf`](./slide.pdf)（元の Markdown は [`slide.md`](./slide.md)。作り直すときは `./build-slide.sh`）
 
 ## セットアップ（前日までに必須）
 
