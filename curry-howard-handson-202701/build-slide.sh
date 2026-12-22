@@ -1,3 +1,4 @@
 #!/bin/sh
 
-npx @marp-team/marp-cli@latest --allow-local-files slide.md -o slide.pdf
+# テーマは theme.css、設定は .marprc.yml。フォントは Google Fonts から読むので、ネットワークが要る
+npx @marp-team/marp-cli@latest --no-stdin slide.md -o slide.pdf

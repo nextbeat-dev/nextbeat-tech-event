@@ -1,83 +1,120 @@
 ---
 marp: true
-theme: gaia
+theme: curry-howard
 paginate: true
 math: katex
-header: 'TypeScript でカリー＝ハワード同型対応を学ぼう'
-footer: '株式会社ネクストビート'
+lang: ja
+title: TypeScriptでカリー＝ハワード同型対応を学ぼう
 ---
 
-<style>
-section { font-size: 26px; }
-table { font-size: 22px; }
-pre { font-size: 22px; }
-</style>
+<!-- _class: cover -->
+<!-- _paginate: false -->
 
-# TypeScript でカリー＝ハワード同型対応を学ぼう
-### —「命題＝型、証明＝プログラム」を体感する —
+<div class="cover-pair">
+<div class="l">
+<div class="name">命題</div>
 
-**2027年1月21日（木）・株式会社ネクストビート大阪オフィス**
+$A \land B \to B \land A$
 
-命題論理の定理を、TypeScript の関数として「証明」する
+</div>
+<div class="p">
+<div class="name">型</div>
+<code>(p: And&lt;A, B&gt;)
+  =&gt; And&lt;B, A&gt;</code>
+</div>
+</div>
+
+<div class="cover-title">
+
+# TypeScriptで<br>カリー＝ハワード同型対応を学ぼう
+
+2027年1月21日（木）　株式会社ネクストビート 大阪オフィス
+
+</div>
 
 ---
 
 ## 本日の流れ
 
-| 時間 | 内容 |
-|---|---|
-| 19:00-19:10 | 自己紹介 |
-| 19:10-19:20 | イントロ：Scala 3 で「証明」してみる |
-| 19:20-19:35 | 同期チェック・講義（命題論理と対応表） |
-| 19:35-20:22 | **演習**：01 ならば → 02 かつ → 03 または → 04 否定 → 05 古典論理 |
-| 20:22-20:30 | デモ：同じ定理を Lean 4 で |
-| 20:30-20:50 | 振り返り・懇親会 |
-
-詳しい説明は補足資料 `docs/supplement.md` にある。
-
----
-
-## 今日やること
-
-- 命題 $A \land B \to B \land A$ を、型 `(p: And<A, B>) => And<B, A>` として書く
-- その型の関数を書けたら、証明できたことになる
-- 正しいかどうかは、型検査と `pnpm test` が確かめる
-
-```ts
-export const andComm = <A, B>(p: And<A, B>): And<B, A> => sorry();
-//                                                         ^^^^^^^ ここを埋める
-```
+<div class="time">
+<div style="--m:10"><span>19:00</span><b>自己紹介</b></div>
+<div style="--m:10"><span>19:10</span><b>イントロ：Scala 3で「証明」してみる</b></div>
+<div class="logic" style="--m:15"><span>19:20</span><b>同期チェックと講義：命題論理とカリー＝ハワード対応</b></div>
+<div class="hands" style="--m:10"><span>19:35</span><b>演習01　ならば</b></div>
+<div class="hands" style="--m:10"><span>19:45</span><b>演習02　かつ</b></div>
+<div class="hands" style="--m:8"><span>19:55</span><b>演習03　または</b></div>
+<div class="hands" style="--m:12"><span>20:03</span><b>演習04　矛盾と否定</b></div>
+<div class="hands" style="--m:7"><span>20:15</span><b>演習05　証明できない命題と古典論理</b></div>
+<div style="--m:8"><span>20:22</span><b>デモ：同じ定理をLean 4で証明する</b></div>
+<div style="--m:20"><span>20:30</span><b>振り返りと懇親会</b></div>
+</div>
 
 ---
 
-## イントロ：Scala 3 で「証明」してみる
+## 今日は、型を命題、関数を証明として書く
 
-```scala
-type And[A, B] = (A, B)
-type Not[A]    = A => Nothing
+<div class="cols">
+<div>
 
-def andComm[A, B]: And[A, B] => And[B, A] =
-  (a, b) => (b, a)
+### 証明したい命題
 
-def contraposition[A, B]: (A => B) => Not[B] => Not[A] =
-  f => nb => a => nb(f(a))
+<div class="big">
 
-def lem[A]: Either[A, Not[A]] = ???   // 型検査は通る。でも証明ではない
-```
+$A \land B \to B \land A$
 
-`scala-cli run intro/scala3/CurryHoward.scala`
+</div>
+
+「AかつB」ならば「BかつA」
+
+</div>
+<div>
+
+### 同じことを表す型
+
+<div class="big"><code>(p: And&lt;A, B&gt;) =&gt; And&lt;B, A&gt;</code></div>
+
+AとBの組を受け取り、BとAの組を返す関数
+
+</div>
+</div>
+
+<pre style="margin-top: 40px">export const andComm =
+  &lt;A, B&gt;(p: And&lt;A, B&gt;): And&lt;B, A&gt; =&gt; <span class="hole">sorry()</span>;</pre>
+
+<p style="margin-top: 28px"><code>sorry()</code> を消して、型の合う式を書けたら証明完了。<br>正しいかどうかは、型検査と <code>pnpm test</code> が確かめる。</p>
 
 ---
 
-## 同期チェック（5分）
+## Scala 3で「証明」してみる
 
-```bash
-cd nextbeat-tech-event/curry-howard-handson-202701
-pnpm test
-```
+<pre>type And[A, B] = (A, B)
+type Not[A]    = A =&gt; Nothing
 
-- **31 件すべて赤**で、メッセージが `sorry が残っている（まだ証明していない）` なら OK
-- 違う表示の人は手を挙げてください
+def andComm[A, B]: And[A, B] =&gt; And[B, A] =
+  (a, b) =&gt; (b, a)
+
+def contraposition[A, B]: (A =&gt; B) =&gt; Not[B] =&gt; Not[A] =
+  f =&gt; nb =&gt; a =&gt; nb(f(a))
+
+def lem[A]: Either[A, Not[A]] = <span class="hole">???</span></pre>
+
+<p style="margin-top: 24px">最後の <code>???</code> も型検査は通る。でも、これは証明ではない。</p>
+
+---
+
+## 全員の画面をそろえる
+
+<pre class="term">$ cd nextbeat-tech-event/curry-howard-handson-202701
+$ pnpm test
+
+<span class="bad">× 1-1 identity: A → A
+  sorry が残っている（まだ証明していない）</span>
+  ⋮
+  Tests  <span class="bad">31 failed</span> (31)</pre>
+
+<p style="margin-top: 32px"><strong>31件すべてが赤なら準備完了。</strong>これから1つずつ緑にしていく。</p>
+
+違う表示が出ている人は、手を挙げてください。
 
 ---
 
@@ -85,224 +122,637 @@ pnpm test
 
 | 記号 | 読み方 | 意味 |
 |---|---|---|
-| $A \to B$ | A ならば B | A が成り立つなら B も成り立つ |
-| $A \land B$ | A かつ B | 両方が成り立つ |
-| $A \lor B$ | A または B | 少なくとも一方が成り立つ |
+| $A \to B$ | AならばB | Aが成り立つなら、Bも成り立つ |
+| $A \land B$ | AかつB | AとBの両方が成り立つ |
+| $A \lor B$ | AまたはB | AとBの少なくとも一方が成り立つ |
 | $\bot$ | 矛盾 | 決して成り立たない |
-| $\lnot A$ | A でない | $A \to \bot$ の略記 |
+| $\lnot A$ | Aでない | Aを仮定すると矛盾する（$A \to \bot$ の略記） |
 
-→ は右結合：$A \to B \to C$ は $A \to (B \to C)$
+<div style="margin-top: 30px">
 
----
+「ならば」が続くときは右からまとめる。$A \to B \to C$ は $A \to (B \to C)$ と読む。
 
-## 推論規則：示し方（導入）と使い方（除去）
-
-| 記号 | 導入（示し方） | 除去（使い方） |
-|---|---|---|
-| $A \to B$ | A を仮定して B を導く | $A \to B$ と A から B |
-| $A \land B$ | A と B から | A を取り出す、B を取り出す |
-| $A \lor B$ | A から、または B から | A から C、B から C を導けるなら C（場合分け） |
-| $\bot$ | なし | ⊥ からは何でも |
-| $\lnot A$ | A を仮定して ⊥ を導く | $\lnot A$ と A から ⊥ |
+</div>
 
 ---
 
-## カリー＝ハワード対応
+## 推論規則：記号ごとに、示し方と使い方がある
 
-| 論理 | TypeScript の型 | 証明（値）の作り方 |
-|---|---|---|
-| $A \to B$ | `(a: A) => B` | 関数を書く |
-| $A \land B$ | `And<A, B>` = `readonly [A, B]` | 組 `[a, b]` を作る |
-| $A \lor B$ | `Or<A, B>` = `Left<A> \| Right<B>` | `left(a)` / `right(b)` |
-| $\bot$ | `False` = `never` | 作れない |
-| $\lnot A$ | `Not<A>` = `(a: A) => never` | `never` を返す関数を書く |
+<div class="rules">
+<div></div>
+<div class="sym">
 
-**命題 P の証明を持っている ＝ 型 P の値を持っている**
+$A \to B$
+
+</div>
+<div class="sym">
+
+$A \land B$
+
+</div>
+<div class="sym">
+
+$A \lor B$
+
+</div>
+<div class="sym">
+
+$\bot$
+
+</div>
+<div class="sym">
+
+$\lnot A$
+
+</div>
+<div class="side infer">示し方<br>（導入）</div>
+<div class="infer">
+
+$\dfrac{\begin{matrix}[A]\\ \vdots\\ B\end{matrix}}{A \to B}$
+
+</div>
+<div class="infer">
+
+$\dfrac{A \quad B}{A \land B}$
+
+</div>
+<div class="infer">
+
+$\dfrac{A}{A \lor B}\ \ \dfrac{B}{A \lor B}$
+
+</div>
+<div class="infer" style="justify-content:center">なし</div>
+<div class="infer">
+
+$\dfrac{\begin{matrix}[A]\\ \vdots\\ \bot\end{matrix}}{\lnot A}$
+
+</div>
+<div></div>
+<div class="say">Aを仮定してBを導く</div>
+<div class="say">両方を示す</div>
+<div class="say">どちらか一方を示す</div>
+<div class="say">矛盾は示せない</div>
+<div class="say">Aを仮定して矛盾を導く</div>
+<div class="side infer">使い方<br>（除去）</div>
+<div class="infer">
+
+$\dfrac{A \to B \quad A}{B}$
+
+</div>
+<div class="infer">
+
+$\dfrac{A \land B}{A}\ \ \dfrac{A \land B}{B}$
+
+</div>
+<div class="infer">
+
+$\dfrac{A \lor B\ \begin{matrix}[A]\\ \vdots\\ C\end{matrix}\ \begin{matrix}[B]\\ \vdots\\ C\end{matrix}}{C}$
+
+</div>
+<div class="infer">
+
+$\dfrac{\bot}{A}$
+
+</div>
+<div class="infer">
+
+$\dfrac{\lnot A \quad A}{\bot}$
+
+</div>
+<div></div>
+<div class="say">Aを渡してBを得る</div>
+<div class="say">片方を取り出す</div>
+<div class="say">場合分けして、どちらでもCを導く</div>
+<div class="say">何でも導ける</div>
+<div class="say">Aとぶつけて矛盾を得る</div>
+</div>
+
+<p class="note" style="font-size: 19px; margin-top: 4px">横線の上が前提、下が結論。[A] は、途中で置いた仮定。</p>
 
 ---
 
-## 証明の各行が、プログラムの各行になる
+<!-- _class: facing -->
 
-```ts
-const andComm = <A, B>(p: And<A, B>): And<B, A> => {
-  const a = p[0]; // A ∧ B から A（∧ の除去）
-  const b = p[1]; // A ∧ B から B（∧ の除去）
-  return [b, a];  // B ∧ A（∧ の導入）
-};                // 引数 p が仮定 A ∧ B（→ の導入）
-```
+## カリー＝ハワード同型対応
 
-- `<A, B>` は「どんな命題 A、B についても」
-- A、B の中身を知らないので、手持ちを組み替えるしかない ＝ 推論規則の制約
-- 証明は実行もできる：`andComm([1, "one"])` は `["one", 1]`
-
----
-
-## 反則：何でも「証明」できてしまう書き方
-
-```ts
-const lem1 = <A>(): Or<A, Not<A>> => undefined as any;
-const lem2 = <A>(): Or<A, Not<A>> => { throw new Error(); };
-const lem3 = <A>(): Or<A, Not<A>> => lem3();
-```
-
-- どれも型検査は通る。でも値を作っていない
-- これを認めると ⊥ まで証明できて、論理が壊れる
-- 今日は **使わない**：`any`・`as`・`!`・`throw`・ループ・再帰・`@ts-ignore`・`declare`・組み込みの値・後の定理
-- `pnpm test`（証明チェッカー）が、型検査に加えてこれを調べる
-
----
-
-## 証明のコツ：型から組み立てる
-
-1. **返り値の型**を見て作り方を決める：関数型なら `(x) => …`、`And` なら `[…, …]`、`Or` なら `left(…)` / `right(…)`
-2. **手持ちの引数の型**を見て使い方を決める：関数なら呼ぶ、`And` なら取り出す、`Or` なら `tag` で場合分け
-3. 途中は `sorry()` を穴として残してよい：`(g) => (a) => g(sorry())`
-4. エディタで変数にカーソルを合わせて型を見る
-
----
-
-## 演習 01：ならば（10分）
-
-`src/01-implication.ts`
-
-| 定理 | 命題 |
+| 論理 | プログラム |
 |---|---|
-| 1-1 identity | $A \to A$ |
-| 1-2 constant | $A \to (B \to A)$ |
-| 1-3 modusPonens | $A \to ((A \to B) \to B)$ |
-| 1-4 compose | $(A \to B) \to ((B \to C) \to (A \to C))$ |
-| 1-5 flip | $(A \to (B \to C)) \to (B \to (A \to C))$ |
-| 1-6［発展］distribute | $(A \to (B \to C)) \to ((A \to B) \to (A \to C))$ |
-
-`pnpm test:watch` で保存するたびに確かめられる
+| 命題 | 型 |
+| 証明 | その型の値 |
+| $A \to B$ | `(a: A) => B`　関数 |
+| $A \land B$ | `And<A, B>`　組 `[a, b]` |
+| $A \lor B$ | `Or<A, B>`　`left(a)` か `right(b)` |
+| $\bot$ | `never`　値が1つも無い型 |
+| $\lnot A$ | `Not<A>`　`(a: A) => never` |
 
 ---
 
-## 演習 02：かつ（10分）
+<!-- _class: facing -->
 
-`src/02-and.ts`
+## 証明の1行が、プログラムの1行になる
 
-- 作る：`[a, b]`　使う：`p[0]`、`p[1]`、`([a, b]) => …`
-- `curry` / `uncurry`：$(A \land B) \to C$ と $A \to (B \to C)$ は同じ強さ
-- 前の定理は import して補題として使ってよい
-
-| 定理 | 命題 |
+| 証明 | プログラム |
 |---|---|
-| 2-3 andComm | $A \land B \to B \land A$ |
-| 2-4 curry | $(A \land B \to C) \to (A \to (B \to C))$ |
-| 2-5 uncurry | $(A \to (B \to C)) \to (A \land B \to C)$ |
+| $A \land B$ を仮定する | `(p: And<A, B>) => {` |
+| 仮定から $A$ を取り出す | `const a = p[0];` |
+| 仮定から $B$ を取り出す | `const b = p[1];` |
+| $B$ と $A$ から $B \land A$ を得る | `return [b, a];` |
+| よって $A \land B \to B \land A$ | `}` |
+
+<div class="cols small" style="margin-top: 36px; gap: 96px">
+<div>AとBは、どんな命題でもよい。中身を知らないので、手持ちの証明を組み替えることしかできない。</div>
+<div>証明は実行もできる。<br><code>andComm([1, "one"])</code> は <code>["one", 1]</code> を返す。</div>
+</div>
 
 ---
 
-## 演習 03：または（8分）
+## 反則：型検査は通るが、証明ではない
 
-`src/03-or.ts`
+<pre>const lem1 = &lt;A&gt;(): Or&lt;A, Not&lt;A&gt;&gt; =&gt; <span class="hole">undefined as any</span>;
+const lem2 = &lt;A&gt;(): Or&lt;A, Not&lt;A&gt;&gt; =&gt; { <span class="hole">throw new Error()</span>; };
+const lem3 = &lt;A&gt;(): Or&lt;A, Not&lt;A&gt;&gt; =&gt; <span class="hole">lem3()</span>;</pre>
 
-```ts
-p.tag === "left"
-  ? /* ここでは p.value は A */
-  : /* ここでは p.value は B */
-```
+<p style="margin-top: 26px">どれも、値を作らずに型だけを合わせている。<br>これを認めると矛盾まで証明できて、論理が壊れる。</p>
 
-- 作る：`left(a)` / `right(b)`
-- 使う：`tag` で場合分けし、**両方の分岐で同じ結論**を返す
-- 3-2 `orElim` が ∨ の除去規則そのもの
+<div class="cols" style="margin-top: 26px">
+<div>
 
----
+### 今日は使わないもの
 
-## 演習 04：矛盾と否定（12分）
+`any`　`as`　`!`　`throw`　`declare`
+ループ、再帰、`@ts-ignore`
+組み込みの値、後の番号の定理
 
-`src/04-negation.ts`
+</div>
+<div>
 
-- `Not<A>` は `(a: A) => never`
-- ¬A を示す：`(a) => …` と書いて、本体で `never` を返す
-- `never` を作る手段は、手持ちの `Not` 型の関数を呼ぶことだけ
-- 4-1 `exFalso`：`never` はどんな型にも代入できる ＝ ⊥ からは何でも言える
+### 誰が見つけるか
 
-| 定理 | 命題 |
-|---|---|
-| 4-4 contraposition | $(A \to B) \to (\lnot B \to \lnot A)$ |
-| 4-5 doubleNegIntro | $A \to \lnot\lnot A$ |
-| 4-6〜4-8 deMorgan | $\lnot(A \lor B) \to \lnot A \land \lnot B$ ほか |
+証明チェッカー（`pnpm test`）が、型検査に加えて反則も調べる。
+
+</div>
+</div>
 
 ---
 
-## 演習 05：排中律 $A \lor \lnot A$ は書けるか（7分）
+## 証明のコツ：型を見て、外側から埋める
 
-```ts
-export const lem = <A>(): Or<A, Not<A>> => sorry();
-```
+<div style="margin-bottom: 22px">
 
-- 手持ちの値は何も無い
-- `left` を選ぶと A の値が要る。A について何も知らないので作れない
-- `right` を選ぶと `never` を返す関数が要る。`never` を作る手段が無い
-- 真理値表では正しいのに、証明できない ＝ **直観主義論理**
+例：1-4 compose $(A \to B) \to ((B \to C) \to (A \to C))$　最初の仮定は引数 `f` で受け取り済み
 
-排中律を**引数として受け取れば**使える：5-1 `dneFromLem`
+</div>
+
+<div class="steps">
+<div>最初は、全体が穴</div>
+<div><span><span class="hole">sorry()</span></span></div>
+<div>返り値が関数型なので、関数を書く</div>
+<div><span>(g) =&gt; <span class="hole">sorry()</span></span></div>
+<div>その返り値も関数型</div>
+<div><span>(g) =&gt; (a) =&gt; <span class="hole">sorry()</span></span></div>
+<div>欲しいのはC。Cを返すのはg</div>
+<div><span>(g) =&gt; (a) =&gt; g(<span class="hole">sorry()</span>)</span></div>
+</div>
+
+<div class="cols" style="margin-top: 30px">
+<div><strong>返り値の型</strong>を見て、作り方を決める。</div>
+<div><strong>手持ちの引数の型</strong>を見て、使い方を決める。</div>
+</div>
+
+<p class="note" style="margin-top: 12px">変数にカーソルを合わせると型が見える。穴を残したままでも型検査は通る。</p>
 
 ---
 
-## 排中律の否定は否定できる：$\lnot\lnot(A \lor \lnot A)$
+<!-- _class: work -->
 
-```ts
-const notNotLem = <A>(k: Not<Or<A, Not<A>>>): False =>
-  k(right((a: A) => k(left(a))));
-```
+<div class="work-grid">
+<div>
 
-- まず「A ではない」と答えておく
-- 相手が A の証明を渡してきたら、それを使って「A だ」と答え直す
-- 4-10（発展）で書ける
+## 演習01　ならば
+
+<p class="file">10分　<code>src/01-implication.ts</code></p>
+
+### 示すには、関数を書く
+
+`(a) => …`
+
+### 使うには、関数を呼ぶ
+
+`f(a)`
+
+<p style="margin-top: 36px"><code>pnpm test:watch</code> を動かしておくと、保存するたびに確かめられる。</p>
+
+</div>
+<div>
+<table>
+<tr><td>1-1</td><td>identity</td><td>
+
+$A \to A$
+
+</td></tr>
+<tr><td>1-2</td><td>constant</td><td>
+
+$A \to (B \to A)$
+
+</td></tr>
+<tr><td>1-3</td><td>modusPonens</td><td>
+
+$A \to ((A \to B) \to B)$
+
+</td></tr>
+<tr><td>1-4</td><td>compose</td><td>
+
+$(A \to B) \to ((B \to C) \to (A \to C))$
+
+</td></tr>
+<tr><td>1-5</td><td>flip</td><td>
+
+$(A \to (B \to C)) \to (B \to (A \to C))$
+
+</td></tr>
+<tr class="opt"><td>1-6</td><td>distribute</td><td>
+
+$(A \to (B \to C)) \to$<br>$((A \to B) \to (A \to C))$
+
+</td></tr>
+</table>
+</div>
+</div>
 
 ---
 
-## デモ：同じ定理を Lean 4 で
+<!-- _class: work -->
 
-```lean
-theorem andComm (A B : Prop) : A ∧ B → B ∧ A :=
-  fun ⟨a, b⟩ => ⟨b, a⟩
+<div class="work-grid">
+<div>
 
-theorem contraposition (A B : Prop) : (A → B) → ¬B → ¬A :=
-  fun f nb a => nb (f a)
+## 演習02　かつ
 
-theorem andComm' (A B : Prop) : A ∧ B → B ∧ A := by
+<p class="file">10分　<code>src/02-and.ts</code></p>
+
+### 示すには、組を作る
+
+`[a, b]`
+
+### 使うには、取り出す
+
+`p[0]`　`p[1]`
+`([a, b]) => …`
+
+<p style="margin-top: 36px">前の定理は、<code>import</code> して補題として使ってよい。</p>
+
+</div>
+<div>
+<table>
+<tr><td>2-1</td><td>andLeft</td><td>
+
+$A \land B \to A$
+
+</td></tr>
+<tr><td>2-2</td><td>andIntro</td><td>
+
+$A \to (B \to A \land B)$
+
+</td></tr>
+<tr><td>2-3</td><td>andComm</td><td>
+
+$A \land B \to B \land A$
+
+</td></tr>
+<tr><td>2-4</td><td>curry</td><td>
+
+$(A \land B \to C) \to (A \to (B \to C))$
+
+</td></tr>
+<tr><td>2-5</td><td>uncurry</td><td>
+
+$(A \to (B \to C)) \to (A \land B \to C)$
+
+</td></tr>
+<tr class="opt"><td>2-6</td><td>andAssoc</td><td>
+
+$(A \land B) \land C \to A \land (B \land C)$
+
+</td></tr>
+<tr class="opt"><td>2-7</td><td>impAnd</td><td>
+
+$(A \to B \land C) \to$<br>$(A \to B) \land (A \to C)$
+
+</td></tr>
+</table>
+</div>
+</div>
+
+---
+
+<!-- _class: work roomy -->
+
+<div class="work-grid">
+<div>
+
+## 演習03　または
+
+<p class="file">8分　<code>src/03-or.ts</code></p>
+
+### 示すには、片方を包む
+
+`left(a)`　`right(b)`
+
+### 使うには、場合分けする
+
+<pre>p.tag === "left"
+  ? … // p.value は A
+  : … // p.value は B</pre>
+
+<p style="margin-top: 30px">どちらの分岐でも、同じ型の結論を返す。</p>
+
+</div>
+<div>
+<table>
+<tr><td>3-1</td><td>orIntroLeft</td><td>
+
+$A \to A \lor B$
+
+</td></tr>
+<tr><td>3-2</td><td>orElim</td><td>
+
+$(A \to C) \to$<br>$((B \to C) \to (A \lor B \to C))$
+
+</td></tr>
+<tr><td>3-3</td><td>orComm</td><td>
+
+$A \lor B \to B \lor A$
+
+</td></tr>
+<tr class="opt"><td>3-4</td><td>orImp</td><td>
+
+$(A \lor B \to C) \to$<br>$(A \to C) \land (B \to C)$
+
+</td></tr>
+<tr class="opt"><td>3-5</td><td>distrib</td><td>
+
+$A \land (B \lor C) \to$<br>$(A \land B) \lor (A \land C)$
+
+</td></tr>
+</table>
+</div>
+</div>
+
+---
+
+<!-- _class: work dense -->
+
+<div class="work-grid">
+<div>
+
+## 演習04　矛盾と否定
+
+<p class="file">12分　<code>src/04-negation.ts</code></p>
+
+### 示すには、矛盾を返す関数を書く
+
+`(a) => …`　返り値は `never`
+
+### 使うには、Aを渡す
+
+`na(a)`　これで `never` が手に入る
+
+<p style="margin-top: 36px"><code>never</code> の値は、どんな型としても使える。矛盾からは何でも言える、に当たる（4-1）。</p>
+
+</div>
+<div>
+<table>
+<tr><td>4-1</td><td>exFalso</td><td>
+
+$\bot \to A$
+
+</td></tr>
+<tr><td>4-2</td><td>explosion</td><td>
+
+$A \to (\lnot A \to B)$
+
+</td></tr>
+<tr><td>4-3</td><td>nonContradiction</td><td>
+
+$\lnot(A \land \lnot A)$
+
+</td></tr>
+<tr><td>4-4</td><td>contraposition</td><td>
+
+$(A \to B) \to (\lnot B \to \lnot A)$
+
+</td></tr>
+<tr><td>4-5</td><td>doubleNegIntro</td><td>
+
+$A \to \lnot\lnot A$
+
+</td></tr>
+<tr><td>4-6</td><td>deMorgan1</td><td>
+
+$\lnot(A \lor B) \to \lnot A \land \lnot B$
+
+</td></tr>
+<tr><td>4-7</td><td>deMorgan2</td><td>
+
+$\lnot A \land \lnot B \to \lnot(A \lor B)$
+
+</td></tr>
+<tr><td>4-8</td><td>deMorgan3</td><td>
+
+$\lnot A \lor \lnot B \to \lnot(A \land B)$
+
+</td></tr>
+<tr class="opt"><td>4-9</td><td>tripleNeg</td><td>
+
+$\lnot\lnot\lnot A \to \lnot A$
+
+</td></tr>
+<tr class="opt"><td>4-10</td><td>notNotLem</td><td>
+
+$\lnot\lnot(A \lor \lnot A)$
+
+</td></tr>
+</table>
+</div>
+</div>
+
+---
+
+## 排中律「AまたはAでない」は書けるか
+
+<pre>export const lem = &lt;A&gt;(): Or&lt;A, Not&lt;A&gt;&gt; =&gt; <span class="hole">sorry()</span>;</pre>
+
+<p style="margin-top: 24px">引数が無いので、手持ちの値は何も無い。返せるのは <code>left</code> か <code>right</code> のどちらか。</p>
+
+<div class="fork">
+<div>
+
+### `left( ? )`
+
+Aの値が要る。
+Aについて何も知らないので、作れない。
+
+<p class="stop">行き止まり</p>
+
+</div>
+<div>
+
+### `right((a) => ? )`
+
+`never` の値が要る。
+矛盾を作る手段が無いので、作れない。
+
+<p class="stop">行き止まり</p>
+
+</div>
+</div>
+
+<p style="margin-top: 26px">真理値表では正しいのに、今日の推論規則では証明できない。<br>排中律を規則に含めない論理を<strong>直観主義論理</strong>、含める論理を<strong>古典論理</strong>という。</p>
+
+---
+
+<!-- _class: work roomy -->
+
+<div class="work-grid">
+<div>
+
+## 演習05　古典論理
+
+<p class="file">7分　<code>src/05-classical.ts</code></p>
+
+### 書けないものは、仮定する
+
+排中律の証明を、引数 `lem` として受け取る。
+
+### 使うには、場合分けする
+
+`lem.tag === "left"`
+
+<p style="margin-top: 36px">4-1の <code>exFalso</code> が役に立つ。<br><code>./04-negation</code> から <code>import</code> する。</p>
+
+</div>
+<div>
+<table>
+<tr><td>5-1</td><td>dneFromLem</td><td>
+
+$(A \lor \lnot A) \to$<br>$(\lnot\lnot A \to A)$
+
+</td></tr>
+<tr class="opt"><td>5-2</td><td>deMorgan4FromLem</td><td>
+
+$(A \lor \lnot A) \to$<br>$(\lnot(A \land B) \to \lnot A \lor \lnot B)$
+
+</td></tr>
+<tr class="opt"><td>5-3</td><td>peirceFromLem</td><td>
+
+$(A \lor \lnot A) \to$<br>$(((A \to B) \to A) \to A)$
+
+</td></tr>
+</table>
+</div>
+</div>
+
+---
+
+## 排中律は、否定することもできない
+
+<div style="margin-bottom: 24px">
+
+「排中律は成り立たない」と仮定すると、矛盾する：$\lnot\lnot(A \lor \lnot A)$
+
+</div>
+
+<pre>const notNotLem = &lt;A&gt;(k: Not&lt;Or&lt;A, Not&lt;A&gt;&gt;&gt;): False =&gt;
+  k(right((a: A) =&gt; k(left(a))));</pre>
+
+<ol style="margin-top: 34px">
+<li>まず相手 <code>k</code> に、<code>right</code> で「Aではない」と答える</li>
+<li>相手が反論としてAの証明 <code>a</code> を渡してくる</li>
+<li>受け取った <code>a</code> を使って、<code>left(a)</code> で「Aだ」と答え直す</li>
+</ol>
+
+<p style="margin-top: 26px">4-10（発展）の答えがこれ。</p>
+
+---
+
+## 同じ証明を、Lean 4で書く
+
+<div class="cols" style="gap: 32px">
+<div>
+
+### TypeScript
+
+<pre style="font-size: 22px; padding: 20px 22px">const andComm =
+  &lt;A, B&gt;([a, b]: And&lt;A, B&gt;)
+    : And&lt;B, A&gt; =&gt;
+  [b, a];</pre>
+
+</div>
+<div>
+
+### Lean 4
+
+<pre style="font-size: 22px; padding: 20px 22px">theorem andComm (A B : Prop)
+    : A ∧ B → B ∧ A :=
+  fun ⟨a, b⟩ =&gt;
+  ⟨b, a⟩</pre>
+
+</div>
+</div>
+
+<div class="cols" style="gap: 32px; margin-top: 30px">
+<div>
+
+### 手順で書くこともできる
+
+Leanでは、証明を組み立てる手順（タクティク）でも書ける。できあがるのは、上と同じ関数。
+
+</div>
+<div>
+<pre style="font-size: 22px; padding: 20px 22px">theorem andComm' (A B : Prop)
+    : A ∧ B → B ∧ A := by
   intro p
   obtain ⟨a, b⟩ := p
-  exact ⟨b, a⟩
-```
-
-`demo/lean4/CurryHoward.lean`
+  exact ⟨b, a⟩</pre>
+</div>
+</div>
 
 ---
 
-## TypeScript と Lean 4 の違い
+## 今日のTypeScriptと、Lean 4の違い
 
-| | TypeScript（今日） | Lean 4 |
+| | 今日のTypeScript | Lean 4 |
 |---|---|---|
-| 反則の禁止 | 外から証明チェッカーで調べた | 言語の規則（停止しない再帰は拒否） |
-| 未完成の印 | `sorry()` | `sorry`（`#print axioms` で追跡） |
-| 排中律 | 引数で受け取った | `Classical.em`（公理に依存） |
-| ∀・∃ | 書けない | 書ける（依存型） |
-| 書き方 | 関数を直接書く | 関数か、タクティク（手順） |
+| 反則の禁止 | 外から証明チェッカーで検査 | 言語の規則で拒否 |
+| 未完成の印 | `sorry()` | `sorry`。依存する定理を追跡できる |
+| 排中律 | 引数で受け取った | `Classical.em`。公理に依存する |
+| ∀と∃ | 書けない | 依存型で書ける |
+| 証明の書き方 | 関数 | 関数、またはタクティク |
 
-Lean 4 の基礎は CIC（帰納的構成法）：今日の対応を、依存型と帰納型まで広げたもの
+<p style="margin-top: 30px">Lean 4の基礎は帰納的構成法（CIC）。<br>今日の対応を、依存型と帰納型まで広げた型理論に当たる。</p>
 
 ---
+
+<!-- _class: facing -->
 
 ## まとめ
 
-- 命題は型、証明はその型の値（プログラム）
-- 推論規則の「導入」は値の作り方、「除去」は値の使い方
-- 型検査が、証明の検査になる。ただし反則を禁止したときに限る
-- 排中律は関数として書けない。書けないものは仮定（引数）として受け取る
-- Lean 4 は、この対応を言語の規則として守り、依存型で ∀・∃ まで広げている
+| 論理 | プログラム |
+|---|---|
+| 命題 | 型 |
+| 証明 | その型の値 |
+| 導入規則 | 値の作り方 |
+| 除去規則 | 値の使い方 |
+| 証明が正しいこと | 型検査が通ること（反則なしで） |
+| 証明できないものを仮定する | 引数として受け取る |
 
 ---
 
-## 参考文献
+## もっと知りたい人へ
 
-- Philip Wadler, "Propositions as Types", CACM 58(12), 2015
-- M. H. Sørensen, P. Urzyczyn, "Lectures on the Curry-Howard Isomorphism", 2006
+- Philip Wadler, "Propositions as Types", *Communications of the ACM* 58(12), 2015
+- M. H. Sørensen, P. Urzyczyn, *Lectures on the Curry-Howard Isomorphism*, 2006
 - Benjamin C. Pierce『型システム入門』オーム社, 2013
-- "Theorem Proving in Lean 4"（lean-lang.org）
+- *Theorem Proving in Lean 4*　lean-lang.org/theorem_proving_in_lean4
 
-解答例は `solutions/`。`pnpm test:solutions` ですべて緑になる
+<p style="margin-top: 44px">今日の内容を詳しく書いた補足資料は <code>docs/supplement.md</code> にある。<br>解答例は <code>solutions/</code> にある。</p>
