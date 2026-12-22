@@ -1,0 +1,169 @@
+/* @theme curry-howard */
+
+/*
+ * カリー＝ハワード対応のハンズオン用テーマ。
+ *
+ * 左は論理（藍）、右はプログラム（山吹）。この左右と色の割り当ては全ページで変えない。
+ * 赤と緑は、証明チェッカーの結果（未完成・証明済み）と行き止まりを示すときだけ使う。
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@400;500;700;800&family=M+PLUS+1+Code:wght@400;500;700&display=swap');
+
+:root {
+  --paper: #ffffff;
+  --ink: #1d2233;
+  --ink-soft: #596079;
+  --line: #d5d8e3;
+  --logic: #2c2f8f;
+  --logic-tint: #ebecf8;
+  --program: #f5b81c;
+  --program-deep: #875700;
+  --program-tint: #fef3d4;
+  --red: #c4281f;
+  --green: #19734a;
+  --text: 'M PLUS 1', 'Hiragino Sans', sans-serif;
+  --code: 'M PLUS 1 Code', 'M PLUS 1', monospace;
+}
+
+section {
+  width: 1280px;
+  height: 720px;
+  box-sizing: border-box;
+  padding: 52px 72px 48px;
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.6;
+  overflow: hidden;
+  word-break: auto-phrase;
+}
+
+section::after {
+  content: attr(data-marpit-pagination);
+  position: absolute;
+  padding: 0;
+  right: 28px;
+  bottom: 18px;
+  font-size: 18px;
+  color: var(--ink-soft);
+}
+
+h1, h2, h3, p, ul, ol, table, pre { margin: 0; padding: 0; }
+h2 { font-size: 42px; font-weight: 800; line-height: 1.3; margin-bottom: 28px; }
+h3 { font-size: 26px; font-weight: 700; line-height: 1.4; margin-bottom: 8px; }
+p + p { margin-top: 12px; }
+ul, ol { padding-left: 1.2em; }
+li + li { margin-top: 10px; }
+strong { font-weight: 800; }
+a { color: var(--logic); }
+.katex { font-size: 1.12em; }
+
+code { font-family: var(--code); font-weight: 500; font-size: 0.96em; color: var(--program-deep); }
+pre {
+  font-family: var(--code);
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.6;
+  padding: 22px 28px;
+  background: var(--program-tint);
+  color: var(--ink);
+  white-space: pre;
+}
+pre code { color: inherit; font-size: inherit; }
+.hljs-comment { color: var(--ink-soft); }
+.hljs-keyword { color: var(--program-deep); font-weight: 700; }
+.hole { background: var(--red); color: #fff; padding: 2px 8px; }
+.note { color: var(--ink-soft); }
+.small { font-size: 22px; }
+
+table { border-collapse: collapse; width: 100%; }
+th, td { box-sizing: border-box; }
+th { text-align: left; font-size: 21px; font-weight: 700; color: var(--ink-soft); padding: 0 20px 8px 0; }
+td { padding: 11px 20px 11px 0; border-top: 1px solid var(--line); vertical-align: middle; }
+
+.big .katex { font-size: 40px; }
+.big code { font-size: 29px; line-height: 1.7; }
+
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+
+/* 表紙 ------------------------------------------------------------------ */
+section.cover { padding: 0; }
+.cover-pair { display: grid; grid-template-columns: 1fr 1fr; height: 392px; }
+.cover-pair > div { display: flex; flex-direction: column; justify-content: center; padding: 0 64px; }
+.cover-pair .l { background: var(--logic); color: #fff; }
+.cover-pair .p { background: var(--program); color: var(--ink); }
+.cover-pair .name { font-size: 30px; font-weight: 700; margin-bottom: 14px; }
+.cover-pair .l .katex { font-size: 60px; }
+.cover-pair .p code { color: var(--ink); font-size: 35px; font-weight: 500; line-height: 1.5; white-space: pre; }
+.cover-title { padding: 44px 64px 0; }
+.cover-title h1 { font-size: 50px; font-weight: 800; line-height: 1.35; }
+.cover-title p { font-size: 25px; margin-top: 20px; color: var(--ink-soft); }
+
+/* 見開き：左が論理、右がプログラム -------------------------------------- */
+section.facing { background: linear-gradient(90deg, var(--logic-tint) 50%, var(--program-tint) 50%); }
+section.facing table { table-layout: fixed; }
+section.facing th { width: 50%; font-size: 26px; padding-bottom: 14px; }
+section.facing th:first-child, section.facing td:first-child { color: var(--logic); }
+section.facing th:last-child { color: var(--program-deep); }
+section.facing th:last-child, section.facing td:last-child { padding-left: 48px; }
+section.facing td { border-top: 1px solid rgb(29 34 51 / 0.16); }
+section.facing td code { color: var(--ink); }
+section.facing pre { background: none; padding: 0; }
+
+/* 時間割：行の高さが時間の長さに比例する -------------------------------- */
+.time { display: grid; grid-template-columns: 96px 1fr; column-gap: 24px; }
+.time > div { display: contents; }
+.time span { font-size: 21px; line-height: 1; padding-top: 5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.time b { height: calc(var(--m) * 4.72px); box-sizing: border-box; border-top: 1px solid var(--line); padding: 0 20px; display: flex; align-items: center; font-size: 23px; font-weight: 500; line-height: 1.2; }
+.time .logic b { background: var(--logic-tint); }
+.time .hands b { background: var(--program); border-top-color: #fff; font-weight: 700; }
+
+/* 推論規則の図 ---------------------------------------------------------- */
+.rules { display: grid; grid-template-columns: 118px 1fr 1fr 1.35fr 0.8fr 1fr; column-gap: 14px; }
+.rules > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.rules .sym { color: var(--logic); padding-bottom: 14px; }
+.rules .sym .katex { font-size: 34px; }
+.rules .side { white-space: nowrap; align-items: flex-start; justify-content: center; font-weight: 800; font-size: 25px; line-height: 1.4; }
+.rules .infer { height: 154px; border-top: 1px solid var(--line); }
+.rules .infer .katex { font-size: 25px; }
+.rules .say { height: 68px; justify-content: flex-start; padding-top: 12px; font-size: 19px; line-height: 1.4; text-align: center; color: var(--ink-soft); }
+
+/* 演習：左に道具、右に定理の一覧 ---------------------------------------- */
+section.work { padding: 0; }
+.work-grid { display: grid; grid-template-columns: 520px 1fr; height: 720px; }
+.work-grid > div:first-child { background: var(--program); padding: 52px 44px 40px 56px; }
+.work-grid > div:last-child { padding: 52px 56px 40px 44px; }
+.work-grid h2 { font-size: 41px; margin-bottom: 6px; }
+.work-grid .file { font-size: 23px; margin-bottom: 30px; }
+.work-grid > div:first-child code { color: var(--ink); }
+.work-grid > div:first-child h3 { margin-top: 20px; }
+.work-grid > div:first-child p { line-height: 1.55; font-size: 25px; }
+.work-grid pre { background: none; padding: 0; font-size: 23px; }
+.work-grid td { padding: 14px 14px 14px 0; line-height: 1.35; }
+.work-grid tr:first-child td { border-top: 0; }
+.work-grid td:nth-child(1) { width: 58px; font-size: 21px; color: var(--ink-soft); white-space: nowrap; }
+.work-grid td:nth-child(2) { font-size: 21px; font-weight: 700; white-space: nowrap; }
+.work-grid td:nth-child(3) { color: var(--logic); font-size: 22px; white-space: nowrap; padding-right: 0; }
+.work-grid tr.opt td:nth-child(2)::after { content: '発展'; margin-left: 10px; font-size: 17px; font-weight: 500; color: var(--ink-soft); }
+section.dense td { padding: 11px 14px 11px 0; }
+section.roomy td { padding: 20px 14px 20px 0; }
+section.roomy td:nth-child(3) { font-size: 26px; }
+
+/* 端末 ------------------------------------------------------------------ */
+.term { background: var(--ink); color: #eef0f7; }
+.term .bad { color: #ff9d94; }
+
+/* 行き止まりの分岐 ------------------------------------------------------ */
+.fork { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; margin-top: 26px; }
+.fork > div { border-top: 4px solid var(--ink); padding: 18px 0 0; }
+.fork h3 code { font-size: 32px; color: var(--ink); }
+.fork p { margin-top: 8px; }
+.stop { color: var(--red); font-weight: 700; }
+
+/* 段階を追うコード ------------------------------------------------------ */
+.steps { display: grid; grid-template-columns: 470px 1fr; }
+.steps > div { border-top: 1px solid var(--line); padding: 15px 24px 15px 0; min-height: 52px; display: flex; align-items: center; }
+.steps > div:nth-child(even) { background: var(--program-tint); padding-left: 24px; font-family: var(--code); font-size: 25px; white-space: pre; }
